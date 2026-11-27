@@ -206,9 +206,9 @@ STATICFILES_DIRS = [STATICFILES_BASE_DIR,
 
 STATIC_ROOT = BASE_DIR / "local-cdn"
 STORAGES = {
-    # ...
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        # Hash filenames on collectstatic so CSS/JS changes bust browser caches.
+        "BACKEND": "cfehome.storage.TolerantManifestStaticFilesStorage",
     },
 }
 

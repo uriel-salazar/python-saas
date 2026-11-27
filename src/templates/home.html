@@ -2,18 +2,21 @@
 
 {% block head_title %}Home -{{ block.super }}{% endblock head_title %}
 
+{% block hero %}
+<section class="hero">
+  <div class="hero-content">
+    <h1 class="hero-title">{{ page_title }}</h1>
+    <p class="hero-description">{{ description }}</p>
+  </div>
+</section>
+{% endblock hero %}
+
 {% block content %}
-<h1 class="page-title">{{ page_title }}</h1>
-
-<p class="muted">OHh HII !!!</p>
-
 {% include 'snippets/welcome-user-msg.html' %}
 
 <div class="panel">
   <p>Page visits: {{ page_visit_count }}</p>
   <p>Percent: {{ percent }}</p>
   <p>Total visits: {{ total_visit_count }}</p>
-
-  {{ queryset }}
 </div>
 {% endblock content %}
