@@ -32,12 +32,15 @@ def serialize_subscription_data(subscription_response):
     
     current_period_start = date_utils.timestamp_as_datetime(sub_item.current_period_start)
     current_period_end = date_utils.timestamp_as_datetime(sub_item.current_period_end)
+    
+    cancel_at_period_end =subscription_response.cancel_at_period_end
     return {
             'current_period_start':current_period_start,
             'current_period_end':current_period_end,
             'status':status,
             'cancel_at_period_end':getattr(
                 subscription_response, 'cancel_at_period_end', False),
+            'cancel_at_period_end':cancel_at_period_end,
     }
     
     
@@ -125,20 +128,25 @@ def get_subscription(stripe_id,raw = False):
             return response
      return serialize_subscription_data(response)
  
-def cancel_subscription(stripe_id,reason='',raw = True):
-    # details about why this subscription is cancelled 
-     
-     try:
-        response = stripe.Subscription.cancel(
+
+
+def cancel_subscription(stripe_id, reason='', raw=True, feedback='other',
+                        cancel_at_period_end=False):
+    # details about why this subscription is cancelled
+    try:
+        if cancel_at_period_end:
+            response = stripe.Subscription.cancel(
                 stripe_id,
-                cancellation_details = {'comment': reason },
-                )
-     except stripe.error.InvalidRequestError:
-         return None
-     if raw:
-            return response
-     return response.url
- 
+                cancel_at_period_end = cancel_at_period_end,
+                cancellation_details = {'comment': reason, "feedback": reason},
+            )
+
+    except stripe.error.InvalidRequestError:
+        return None
+
+    if raw:
+        return response
+    return serialize_subscription_data(response)
 
  
 def get_checkout_customer_plan(session_id):

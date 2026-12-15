@@ -18,7 +18,7 @@ def about_view(request,*args,**kwargs):
         percent = (page_qs.count() * 100.0) / qs.count()
     except:
         percent  = 0 
-    my_title = 'A chatbot made for your business'
+    my_title = 'A chatbot made for your business.'
     description = ' Your AI-powered customer support platform'
     my_context = {
         "page_title":my_title,

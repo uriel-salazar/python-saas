@@ -15,8 +15,8 @@
 {% include 'snippets/welcome-user-msg.html' %}
 
 <div class="panel">
-  <p>Page visits: {{ page_visit_count }}</p>
-  <p>Percent: {{ percent }}</p>
-  <p>Total visits: {{ total_visit_count }}</p>
+  <h2> Page visits: </h2> <p class ='count-color'> {{ page_visit_count }} </p>
+  <h2>Percent: </h2> <p class ='count-color'> {{ percent }} </p> 
+  <h2>Total visits: </h2> <p class ='count-color'> {{ total_visit_count }}  </p>   
 </div>
 {% endblock content %}

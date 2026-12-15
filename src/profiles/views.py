@@ -14,15 +14,22 @@ def profile_list_view(request):
 
 @login_required
 def profile_detail_view(request,username=None,*args,**kwargs):
+    """_summary_
+
+    Args:
+        username (_type_, optional): Username
+
+    Returns:
+
+        context: HTML rendering the detail of the user
+    """
     user = request.user
     print(user.has_perm("subscriptions.basic"),
             user.has_perm("subscriptions.basic_ai"),
           user.has_perm("subscriptions.pro"),
           user.has_perm("subscriptions.advanced"))
- #   user_group = request.user.groups.all()
-  #  print("user group", user_group)
- #   if user_group.filter(name__icontains='basic').exists():
- #       return HttpResponse("congratss")
+
+
     profile_user_obj = get_object_or_404(User, username=username)
     is_me = profile_user_obj == user
     context = {

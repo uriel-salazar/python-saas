@@ -5,7 +5,7 @@ from subscriptions.models import SubscriptionPrice,UserSubscription
 from django.urls import reverse
 
 @login_required
-def user_subscription_view(request):
+def user_subscription_cancel_view(request):
     """ 
     Find an exsiting subscription for the user logged-in user 
     if one doesn't exist, it creates it
@@ -14,10 +14,13 @@ def user_subscription_view(request):
     """
     user_sub_obj, _ = UserSubscription.objects.get_or_create(
         user = request.user) 
-    if user_sub_obj.stripe_id:
+    if user_sub_obj.stripe_id and user_sub_obj.is_active_status:
         try:
-            stripe_sub = helpers.billing.get_subscription(
-                user_sub_obj.stripe_id, raw=True)
+            stripe_sub = helpers.billing.cancel_subscription(
+                user_sub_obj.stripe_id, 
+                reason = "User wanted to end",
+                feedback = "other",
+                raw = True)
             sub_data = helpers.billing.serialize_subscription_data(stripe_sub)
 
             user_sub_obj.status = sub_data["status"]
@@ -35,8 +38,8 @@ def user_subscription_view(request):
     if request.method == 'POST':
         return redirect(user_sub_obj.get_absolute_url())
 
-    return render (request, 'subscriptions/user_detail_view.html',
-    {"subscription" : sub_data})
+    return render (request, 'subscriptions/user_cancel_view.html',
+    {"subscription" : user_sub_obj})
     
 def subscriptions_price_view(request,interval = "month"):
     qs  = SubscriptionPrice.objects.filter(featured = True)

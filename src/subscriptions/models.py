@@ -43,13 +43,15 @@ class Subscription(models.Model):
             permissions = SUBCRIPTION_PERMISSIONS
     
     def get_features_as_list(self):
+        """ Orders the features as a list, the list iterates through a for and splits them with
+        a blank space 
+        """
         if not self.features:
             return []
         return [x.strip() for x in self.features.split("\n")]
 
     
     def save(self, *args, **kwargs):
-        
         if not self.stripe_id:
                 stripe_id = helpers.billing.create_product(name = self.name,
                 metadata = {"subscription_plan_id":self.id},
@@ -94,10 +96,10 @@ class SubscriptionPrice(models.Model):
     
     @property
     def display_sub_name(self):
-        """ Displays subscription name if not it displays "Plan"
+        """ Displays subscription name if not, displays Plan by default
 
         Returns:
-            Subscription name 
+            Subscription's name 
         """
         if not self.subscription:
             return "Plan"
@@ -122,7 +124,7 @@ class SubscriptionPrice(models.Model):
     def stripe_price(self):
         
         """
-        remove decimal places  
+        Remove decimal places  
         """
         return int(self.price * 100 )
     
@@ -156,20 +158,8 @@ class SubscriptionPrice(models.Model):
                 interval = self.interval
                 ).exclude(id = self.id)
             qs.update(featured = False)
-        
-class UserSubscription(models.Model):
-    class SubscriptionStatus(models.TextChoices):
-        ACTIVE = 'active','Active' 
-        TRIALING ='trialing','Trialing'
-        INCOMPLETE ='incomplete','Incomplete'
-        INCOMPLETE_EXPIRED = 'incomplete_expired', 'Expired'
-        PAST_DUE ='past_due', 'Past Due'
-        CANCELLED ='unpaid','Unpaid'
-        PAUSED = 'paused' , 'Paused'
-        
-        
-    # If the user is deleted the subscription will be deleted as well
-    class SubscriptionStatus(models.TextChoices):
+
+class SubscriptionStatus(models.TextChoices):
             ACTIVE = 'active','Active' 
             TRIALING ='trialing','Trialing'
             INCOMPLETE ='incomplete','Incomplete'
@@ -177,7 +167,10 @@ class UserSubscription(models.Model):
             PAST_DUE ='past_due', 'Past Due'
             UNPAID = 'unpaid', 'Unpaid'
             CANCELLED = 'canceled', 'Cancelled'
-            PAUSED = 'paused' , 'Paused'
+            PAUSED = 'paused' , 'Paused'       
+class UserSubscription(models.Model):
+ 
+    # If the user is deleted the subscription will be deleted as well
             
     user = models.OneToOneField(User,on_delete = models.CASCADE)
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL,
@@ -185,6 +178,7 @@ class UserSubscription(models.Model):
     active= models.BooleanField(default = True)
     stripe_id = models.CharField(max_length =  120, null = True, blank = True)
     user_cancelled = models.BooleanField(default = False)
+    cancel_at_period_end = models.BooleanField(default=False)
     original_period_start = models.DateTimeField(auto_now=False,
     blank = True,null = True)
     current_period_start = models.DateTimeField(auto_now = False,auto_now_add = False,
@@ -202,6 +196,14 @@ class UserSubscription(models.Model):
             return None
         return self.subscription.name
     
+    
+    @property
+    def is_active_status(self):
+        return self.status in [
+            SubscriptionStatus.ACTIVE,
+            SubscriptionStatus.TRIALING
+            ]
+        
     def serialize(self):
         return {
             "plan_name":self.plan_name,
@@ -209,10 +211,11 @@ class UserSubscription(models.Model):
             "current_period_start":self.current_period_start,
             "current_period_end":self.current_period_end
         }
+        
     @property
     def billing_cycle_achor(self):
         """
-        Optional delay to start a new subscription in Stripe checkout 
+        Delay to start a new subscription in Stripe checkout 
         """
         if not self.current_period_end:
             return None
@@ -229,6 +232,8 @@ class UserSubscription(models.Model):
     
     def save(self,*args,**kwargs):
         super().save(*args,**kwargs)
+        
+        
 def user_post_save(sender,instance,*args,**kwargs):
     user_sub_instance = instance
     user = user_sub_instance.user 

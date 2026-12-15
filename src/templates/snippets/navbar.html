@@ -1,6 +1,6 @@
 <nav class="site-nav">
   <div class="nav-container">
-    <a href="{% url 'home' %}" class="nav-brand">SaaS</a>
+    <a href="{% url 'home' %}" class="nav-brand"> Hey Desk </a>
 
     <div class="nav-menu">
       <button type="button" class="nav-toggle" aria-controls="navbar-default" aria-expanded="false" aria-label="Open main menu">
@@ -18,14 +18,18 @@
         <li>
           <a href="{% url 'pricing' %}" class="nav-link">Pricing</a>
         </li>
+
         {% if request.user.is_authenticated %}
+
         <li>
           <a href="{% url 'account_logout' %}" class="nav-link">Logout</a>
         </li>
+        
         {% else %}
         <li>
           <a href="{% url 'account_login' %}" class="nav-link">Login</a>
         </li>
+
         {% endif %}
       </ul>
     </div>

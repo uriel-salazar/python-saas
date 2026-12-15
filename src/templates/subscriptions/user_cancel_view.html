@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block head_title %}Subscription - {{ block.super }}{% endblock head_title %}
+
+{% block content %}
+{% if subscription.is_active_status %}
+<div class="subscription-container panel">
+  <h1 class="subscription-title"> Are you sure you want to cancel </h1>
+
+  <form action="" method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline">Refresh</button>
+  </form>
+
+ {% else %}
+<h1 class="text-lg font-medium"> U are not longer active </h1>
+{%endif%}
+
+{% endblock content %}
